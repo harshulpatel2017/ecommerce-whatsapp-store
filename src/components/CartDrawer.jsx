@@ -41,6 +41,7 @@ function buildWhatsAppOrderMessage({ items, subtotal, discount, finalTotal, cust
 
 export function CartDrawer({
   isOpen,
+  isFullAccess,
   items,
   onClose,
   onUpdateQty,
@@ -288,11 +289,17 @@ export function CartDrawer({
               <button
                 type="button"
                 onClick={() => onOpenInquiry('Razorpay / UPI Checkout & GST Invoice Admin')}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold transition-colors"
+                className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-semibold transition-colors ${
+                  isFullAccess
+                    ? 'border-slate-200 bg-white hover:bg-slate-100 text-slate-800'
+                    : 'border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900'
+                }`}
               >
-                <Lock className="w-3.5 h-3.5" />
+                {!isFullAccess && <Lock className="w-3.5 h-3.5" />}
                 <CreditCard className="w-3.5 h-3.5" />
-                Online Payment (Razorpay) — Request Full Demo
+                {isFullAccess
+                  ? 'Merchant & B2B GST Billing Console'
+                  : 'Online Payment (Razorpay) — Request Full Demo'}
               </button>
             </div>
           </>

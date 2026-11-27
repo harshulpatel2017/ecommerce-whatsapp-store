@@ -125,12 +125,15 @@ function QuickViewModal({ product, selectedVariant, onSelectVariant, onClose, on
   );
 }
 
-export default function App() {
-  const initialFullAccess =
-    typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).get('access') === 'full';
+function isPortfolioPreview() {
+  if (typeof window === 'undefined') return false;
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('access') === 'full') return false;
+  return params.get('preview') === '1' || params.get('source') === 'portfolio';
+}
 
-  const [isFullAccess, setIsFullAccess] = useState(initialFullAccess);
+export default function App() {
+  const [isFullAccess, setIsFullAccess] = useState(() => !isPortfolioPreview());
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('featured');
@@ -209,44 +212,37 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
-      {/* Top Preview Mode Bar */}
-      <div className="bg-slate-900 text-slate-200 text-xs py-2 px-4">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-3">
-            <a
-              href={STORE_CONFIG.portfolioUrl}
-              className="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 font-medium"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Back to Portfolio Brochure
-            </a>
-            <span className="hidden sm:inline text-slate-600">|</span>
-            <span className="inline-flex items-center gap-1.5">
-              {isFullAccess ? (
-                <>
-                  <Unlock className="w-3.5 h-3.5 text-emerald-400" />
-                  <span className="text-emerald-300 font-semibold">Full Merchant Demo Unlocked</span>
-                </>
-              ) : (
-                <>
-                  <Eye className="w-3.5 h-3.5 text-amber-400" />
-                  <span>
-                    <strong className="text-white">Visitor Preview Mode:</strong> Browse &amp; test WhatsApp Cart freely. B2B &amp; Admin locked.
-                  </span>
-                </>
-              )}
-            </span>
-          </div>
+      {/* Top Preview Mode Bar (shown only when visiting from Portfolio Preview) */}
+      {!isFullAccess && (
+        <div className="bg-slate-900 text-slate-200 text-xs py-2 px-4">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <a
+                href={STORE_CONFIG.portfolioUrl}
+                className="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 font-medium"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                Back to Portfolio Brochure
+              </a>
+              <span className="hidden sm:inline text-slate-600">|</span>
+              <span className="inline-flex items-center gap-1.5">
+                <Eye className="w-3.5 h-3.5 text-amber-400" />
+                <span>
+                  <strong className="text-white">Visitor Preview Mode:</strong> Browse &amp; test WhatsApp Cart freely. B2B &amp; Admin locked.
+                </span>
+              </span>
+            </div>
 
-          <button
-            type="button"
-            onClick={() => handleLockedFeatureClick('Full Storefront, B2B Portal & Odoo Sync')}
-            className="px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition-colors"
-          >
-            {isFullAccess ? 'Open Merchant Console' : 'Request Full Demo Access'}
-          </button>
+            <button
+              type="button"
+              onClick={() => handleLockedFeatureClick('Full Storefront, B2B Portal & Odoo Sync')}
+              className="px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition-colors"
+            >
+              Request Full Demo Access
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Store Header */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
@@ -658,6 +654,7 @@ export default function App() {
 
       <CartDrawer
         isOpen={isCartOpen}
+        isFullAccess={isFullAccess}
         items={cartItems}
         onClose={() => setIsCartOpen(false)}
         onUpdateQty={handleUpdateQty}
